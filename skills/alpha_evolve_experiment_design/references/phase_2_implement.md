@@ -400,6 +400,13 @@ the context it needs to generate good solutions.
 ```markdown
 # {desc.title}
 
+## Time Budget
+
+{State the exact limit enforced by the evaluator first, including whether it
+covers the whole evaluation or a single call (and module load). When wall-clock
+checks are acceptable for this problem, also include deadline-check
+instructions as described below.}
+
 ## Problem Statement
 
 {Rigorous definition: inputs, outputs, objective, constraints}
@@ -432,6 +439,39 @@ Draw content from `desc.problem_description`, `desc.constraints`, and
 `desc.evolve_block_description`, but expand and formalize them. The
 problem_description field in ExperimentDescription is a summary; this
 file is the full specification.
+
+**State the time budget up front and ask for a deadline check when
+appropriate.** On time-limited problems, running past the limit can be the main
+reason candidates fail, rather than wrong code. In one measured comparison on a
+placement benchmark with a 60-second limit, 94% of candidates failed (almost all
+by timing out) when the limit was stated near the end without a deadline-check
+instruction; moving the limit to the first section and asking for a deadline
+check reduced failures to 12% (1 timeout in 448).
+
+Match the number you state to the exact limit the evaluator enforces (for
+example, an inner `signal.alarm` timeout rather than a larger outer CLI
+`--timeout`), and clarify whether the limit applies per call or across the whole
+evaluation (including module load). When the score may depend on wall time, ask
+the program to check a deadline in its own code. Write it into the Time Budget
+section, for example (adjusting the margin when the evaluator calls `solve`
+multiple times under one shared limit):
+
+```markdown
+-   Record `start = time.monotonic()` at the start of `solve` and set
+    `deadline = start + <about 75% of the per-call budget>`.
+-   Inside every loop that can run long, check `time.monotonic() >= deadline`
+    every few hundred iterations, and stop when it is true.
+-   Build a valid result first, keep the best result found so far, and return
+    it when time runs out.
+```
+
+Leave the deadline check out when results must be reproducible, for example a
+benchmark compared across machines or runs. A deadline makes the score depend on
+how fast the machine is. In that case state the limit first anyway, and ask for
+searches bounded by a fixed number of iterations instead.
+
+Also say what counts toward the limit. If the program may use `numba`, tell it
+that compiling its own `@njit` functions happens inside the timed call.
 
 ---
 

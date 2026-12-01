@@ -36,7 +36,7 @@
 **Debugging workflow**:
 
 1. Check evaluator logs -- what is the most common failure?
-2. Is it syntax errors, import errors, or runtime errors?
+2.  Is it syntax errors, import errors, runtime errors, or timeouts?
 3. Is the EVOLVE-BLOCK too large?
 
 **Fixes**:
@@ -46,6 +46,16 @@
 - Add missing imports as immutable code
 - List available libraries in the problem description
 - Add validation tests that return informative feedback
+-   For timeouts: move the exact enforced time limit to the top of the problem
+    description. When the score may depend on wall time, also ask the program to
+    record a deadline, check it inside every long loop, and return the best
+    result found so far when it passes (on one placement benchmark this cut
+    failures from 94% to 12% with ~6% more tokens). When results must be
+    reproducible across machines, skip the deadline check and ask for searches
+    bounded by a fixed number of iterations instead. If the program may use
+    `numba`, note that compiling its `@njit` functions counts toward the limit
+    (on one benchmark with a 12-second per-call limit, 90% of candidates using
+    `@njit` timed out, against 5% without it).
 
 ### 11.3 Experiment PAUSED Unexpectedly
 
