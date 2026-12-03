@@ -38,8 +38,8 @@ Display active profile configuration.
 ae --json config show
 ```
 
-JSON output includes: `profile`, `project`, `location`, `collection`, `engine`,
-`session`, `model`, `base_url`.
+JSON output includes: `Profile`, `Project`, `Location`, `Collection`, `Engine`,
+`Session`, `Models`, `Base URL`, `Output Format`.
 
 ### ae config test
 
@@ -106,7 +106,11 @@ Flag             | Required | Default     | Description
 
 *One of `--problem` or `--problem-file` should be provided.
 
-JSON output includes: `name` (resource name), `nickname`, `state`.
+JSON output includes: `name` (resource name), `nickname`, `state`, and
+`config.generationSettings.models` (the resolved model(s) applied by the API).
+
+**Does NOT accept:** `--program-file`, `--evaluator`, `--program-dir`, or
+`--score`. Those belong to `experiment start` and `experiment run`.
 
 ### ae experiment start
 
@@ -118,12 +122,18 @@ ae --json experiment start brave-otter \
   --score 42.5
 ```
 
-| Flag | Required | Description |
-|------|----------|-------------|
-| `--program-dir` | Yes | Directory with program .py files |
-| `--score` | Yes | Baseline score from evaluation |
+Flag            | Required | Description
+--------------- | -------- | ----------------------------------
+`--program-dir` | Yes      | Directory with program `.py` files
+`--score`       | Yes      | Baseline score from evaluation
 
-The experiment argument can be a nickname, resource name, or ID.
+`--program-dir` bundles all `.py` files in the directory (excluding
+`evaluator.py`, `test_*.py`, `setup.py`, and `conftest.py`) and requires
+`initial_program.py`. The experiment argument can be a nickname, resource name,
+or ID.
+
+**Does NOT accept:** `--evaluator`, `--problem-file`, `--models`, or
+`--max-programs`. Those belong to `experiment create`.
 
 ### ae experiment describe
 
@@ -161,15 +171,18 @@ ae --json experiment run brave-otter \
   --evaluator evaluator.py \
   --max-iterations 50 \
   --timeout 60 \
-  --backend local
+  --backend local \
+  --dashboard brave-otter-dashboard.md
 ```
 
-Flag               | Required | Default       | Description
------------------- | -------- | ------------- | -----------
-`--evaluator`      | Yes      | -             | Path to evaluator file
-`--max-iterations` | No       | 0 (unlimited) | Max evaluation iterations
-`--timeout`        | No       | 60            | Timeout per evaluation (seconds)
-`--backend`        | No       | "local"       | Eval backend: "local" ("podman" is not implemented yet)
+Flag                     | Required | Default       | Description
+------------------------ | -------- | ------------- | -----------
+`--evaluator`            | Yes      | -             | Path to evaluator file
+`--dashboard`            | No*      | None          | Path to write a live-updating markdown dashboard (*always pass `<nickname>-dashboard.md`)
+`--max-iterations`       | No       | 0 (unlimited) | Max evaluation iterations
+`--timeout`              | No       | 60            | Timeout per evaluation (seconds)
+`--backend`              | No       | `local`       | Eval backend (`local` is the working backend; `podman` is not implemented yet)
+`--extra-evaluator-args` | No       | None          | Extra arguments passed to the evaluator script as one quoted string (e.g., `'--timeout 590'`)
 
 ### ae experiment delete
 
@@ -194,13 +207,14 @@ ae --json program evaluate \
 
 Flag             | Required | Default | Description
 ---------------- | -------- | ------- | -----------
-`--program-file` | No*      | -       | Path to a local program .py file
+`--program-file` | No*      | -       | Path to a local program `.py` file
 `--program-name` | No*      | -       | Resource name or nickname (fetched from API)
 `--program-dir`  | No*      | -       | Directory containing program files
-`--experiment`   | No       | -       | Parent experiment (required with --program-name)
+`--experiment`   | No       | -       | Parent experiment (required with `--program-name`)
 `--evaluator`    | Yes      | -       | Path to the evaluator script
-`--backend`      | No       | "local" | Eval backend: "local" ("podman" is not implemented yet)
+`--backend`      | No       | `local` | Eval backend (`local` is the working backend)
 `--timeout`      | No       | 60      | Max evaluation time in seconds
+`--work-dir`     | No       | None    | Directory for evaluation workspace (uses a temp dir if omitted)
 
 *One of `--program-file`, `--program-name`, or `--program-dir` must be provided.
 
@@ -250,3 +264,30 @@ ae --json results history brave-otter
 
 See `models.md` in this references directory for the full list of available
 model IDs and descriptions.
+
+## Quick Reference: Launch Sequence
+
+```bash
+# Step 1: Create experiment (returns nickname and generationSettings.models)
+ae --json experiment create \
+  --max-programs 100 --problem-file problem_description.md \
+  --title "My Experiment"
+
+# Step 2: Start experiment (uploads program files + baseline)
+ae --json experiment start <nickname> \
+  --program-dir . --score 42.5
+
+# Step 3: Run evaluation loop (blocking, drives the experiment)
+ae --json experiment run <nickname> \
+  --evaluator evaluator.py --backend local --dashboard <nickname>-dashboard.md
+```
+
+### Other commands
+
+-   `ae --json config show && ae --json config test` — Show config and test API
+-   `ae --json config discover` — Detect ambient GCP project from gcloud
+-   `ae config --project=X --engine=Y` — Set configuration values
+-   `ae --json program evaluate --program-dir . --evaluator E --backend local` —
+    Baseline eval
+-   `ae --json experiment describe <exp>` — Check experiment status
+-   `ae --json experiment list` — List all experiments

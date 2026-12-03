@@ -18,6 +18,19 @@ sub-skills in sequence: **Design**, **Runner**, **Monitor**, and
 **Post-Experiment**. Your job is to determine where the user is in the process
 and seamlessly hand off between phases.
 
+## Enterprise Terminal Hygiene
+
+Under Enterprise environments, every terminal command requires a user approval
+click:
+
+1.  **Never use shell commands (`ls`, `cat`, `head`, `python -c "json.load..."`)
+    to read or list files.** Use built-in file-reading and search tools.
+2.  **Batch related read-only checks into a single shell command (`&&`)**
+    instead of running 5 separate commands.
+3.  **Never poll `ae experiment describe` or `ae results plot` in a shell loop**
+    while an experiment runs. Read the live `--dashboard` markdown file with
+    file tools and check background job status instead.
+
 ## Critical Rules
 
 1.  **Detect the entry point.** Not every user starts from scratch. Determine
@@ -113,8 +126,9 @@ then follow its instructions completely. It has two internal phases:
 -   Phase 1 (Clarify): Conversation with user to fill `ExperimentDescription`
 -   Phase 2 (Implement): Generate all project files, run tests
 
-**Completion gate:** The project directory contains all 9 required files and `uv
-run pytest` passes.
+**Completion gate:** The project directory contains all required files per
+`alpha-evolve-experiment-design` (including `.evolve/source_map.json` when
+optimizing existing code) and `uv run pytest` passes.
 
 **Record these handoff artifacts** before proceeding to Phase 2:
 
@@ -153,26 +167,17 @@ proceeding.
 
 ## Phase 2: Runner
 
-**Objective:** Configure the `ae` CLI, verify the evaluator works, and launch
-the experiment on the AlphaEvolve backend.
+**Objective:** Configure the `ae` CLI, verify the evaluator works, and run
+`ae experiment create` + `ae experiment start` so the experiment is ACTIVE on
+the backend (`ae experiment run --dashboard` belongs to Phase 3 Monitor).
 
 **Sub-skill:** Load the `alpha-evolve-runner` skill.
 
 **How to invoke:** Use the Skill tool to load `alpha-evolve-runner`, then follow
 its instructions. Provide the handoff artifacts from Phase 1 (or from the user
-if they entered at Phase 2 directly).
-
-> **Environment pre-check.** Before diving into the Runner skill's full
-> workflow, quickly verify these prerequisites (they cause the most wasted time
-> if missing):
->
-> 1.  `ae version` succeeds (CLI is installed and on PATH)
-> 2.  Network works: verify connectivity to
->     `https://discoveryengine.googleapis.com` (e.g., via `curl` or equivalent
->     for your platform)
->
-> If any fails, resolve it **before** loading the Runner skill. The Runner
-> skill's Prerequisites section has a detailed discovery protocol for `ae`.
+if they entered at Phase 2 directly). Let `alpha-evolve-setup` or
+`alpha-evolve-runner` handle CLI discovery and run `ae --json config test` once
+per session; do not run a separate pre-check command here.
 
 **If entering at Phase 2 directly** (user provided files, not from Design):
 
@@ -190,9 +195,11 @@ After the Runner's baseline evaluation and before any `ae experiment create`,
 stop once and ask, in one message:
 
 > This run is billed to Google Cloud project `<PROJECT_ID>`. It will create up
-> to `<MAX_PROGRAMS>` programs with `<MODEL>`. Estimated cost: about
-> `$<ESTIMATE>`. Launch it? (yes / change settings)
+> to `<MAX_PROGRAMS>` programs using `<MODEL or API default>`. Estimated cost:
+> about `$<ESTIMATE>`. Launch it? (yes / change settings)
 
+-   **Model:** Show `API default` unless the user requested a specific model;
+    omit `--models` from `ae experiment create` when using the API default.
 -   **Estimate:** a 50-program run on Gemini 4 Argon used 235,056 input and
     215,309 output tokens, $15.74 at the 2026-11-17 prices, so about $0.31 per
     program. Scale by the program cap and the model's current AlphaEvolve price,
@@ -200,8 +207,10 @@ stop once and ask, in one message:
     estimate.
 -   Wait for the answer. A "yes" covers this launch (a relaunch after a `FAILED`
     experiment creates a new billed experiment and asks again unless a standing
-    yes covers it); then continue without asking again. The Runner's own Stage 3
-    table can be this message.
+    yes covers it); then run `ae experiment create --max-programs ...`,
+    `ae experiment start --program-dir ... --score ...`, and hand off to Monitor
+    for `ae experiment run --evaluator ... --dashboard ...` without asking
+    again. The Runner's own Stage 3 table can be this message.
 -   **A standing yes is the answer.** If an always-on rule or the user's request
     already accepts the AlphaEvolve price and launch confirmations within a
     program cap, do not stop. Name that rule in one line, keep `--max-programs`
@@ -243,9 +252,9 @@ them, and submits scores. Without it, the experiment stalls.
 
 **How to invoke:** Use the Skill tool to load `alpha-evolve-monitor`, then
 follow its instructions. Provide the experiment nickname and evaluator path from
-Phase 2 (or from the user if they entered at Phase 3 directly). The monitor
-skill will start the control loop with `--dashboard` to generate a live progress
-dashboard.
+Phase 2 (or from the user if they entered at Phase 3 directly). Monitor owns
+`ae experiment run --evaluator ... --dashboard ...` to drive evaluations and
+write the live markdown dashboard.
 
 **If entering at Phase 3 directly** (user has a running experiment):
 
@@ -267,13 +276,14 @@ or CANCELLED).
 :                        : original source file : (may be absent if           :
 :                        : (if applicable)      : standalone experiment)      :
 
-**Transition:** After the gate is satisfied, **IMMEDIATELY proceed to Phase 4 in
-the same response.** Do NOT stop, do NOT suggest manual CLI commands, do NOT
-offer a menu of options. Simply inform them:
+**Transition:** After the gate is satisfied, **IMMEDIATELY proceed straight to
+Phase 4 in the same response** without duplicating Monitor Stage 4's CLI dump.
+Do NOT stop, do NOT suggest manual CLI commands, do NOT offer a menu of options.
+Simply inform them:
 
 > Experiment `<nickname>` has finished. Analyzing results...
 
-Then load the post-experiment skill and start the analysis.
+Then load `alpha-evolve-post-experiment` and start the analysis.
 
 --------------------------------------------------------------------------------
 
@@ -320,7 +330,7 @@ User Request
      |         v
      |     [Phase 1: Design]
      |     Load: alpha-evolve-experiment-design
-     |     Gate: 9 files + pytest passes
+     |     Gate: required files + pytest passes
      |         |
      |         v (auto-proceed if end-to-end intent, else ask)
      |
@@ -397,7 +407,7 @@ When they are done, resume from where you left off.
 
 Phase                    | Sub-Skill                        | Input                                | Output
 ------------------------ | -------------------------------- | ------------------------------------ | ------
-Phase 1: Design          | `alpha-evolve-experiment-design` | Problem description                  | Project directory (9 files)
+Phase 1: Design          | `alpha-evolve-experiment-design` | Problem description                  | Project directory (required files)
 Phase 2: Runner          | `alpha-evolve-runner`            | Program + evaluator + problem desc   | Experiment nickname
 Phase 3: Monitor         | `alpha-evolve-monitor`           | Nickname + evaluator path            | Terminal state
 Phase 4: Post-Experiment | `alpha-evolve-post-experiment`   | Nickname + project dir + source file | Report + integrated code

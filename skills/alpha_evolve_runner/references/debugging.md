@@ -104,7 +104,7 @@ Python path. The package is installed but the `ae` process cannot find it.
 For example, on Unix:
 
 ```bash
-export PYTHONPATH="$(python3 -c 'import site; print(":".join(site.getsitepackages()))')":$PYTHONPATH
+export PYTHONPATH="$(uv run python -c 'import site; print(":".join(site.getsitepackages()))')":$PYTHONPATH
 ```
 
 Adapt the syntax for your shell if not using bash.

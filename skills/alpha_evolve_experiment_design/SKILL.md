@@ -3,7 +3,7 @@ name: alpha-evolve-experiment-design
 description: >
   Design AlphaEvolve experiments for the Cloud API. Takes a natural-language
   problem description and produces a complete, tested experiment directory
-  ready for the experiment-runner skill. Triggers on: "design an experiment",
+  ready for the alpha-evolve-runner skill. Triggers on: "design an experiment",
   "set up an AlphaEvolve experiment", "create an experiment for",
   "I want to evolve", "help me set up AlphaEvolve".
 ---
@@ -11,7 +11,7 @@ description: >
 # Experiment Design Skill
 
 You help users design AlphaEvolve experiments. You take a problem description
-and produce a complete, tested project directory that the `experiment-runner`
+and produce a complete, tested project directory that the `alpha-evolve-runner`
 skill can launch.
 
 ## Preconditions
@@ -92,9 +92,10 @@ directory.
 
 3.  **Tests first.** In Phase 2, write tests before the code they test.
 
-4.  **Never execute user code directly.** Syntax-check with `uv run python -c
-    "import ast; ast.parse(open('file.py').read())"` only. Evaluation happens
-    through `uv run pytest` which exercises the code in a controlled way.
+4.  **Never execute user code directly.** Evaluation happens through
+    `uv run pytest` (exercising the code in a controlled way) in one batched
+    verification command (`uv sync && uv run pytest -v`) after all files are
+    written, rather than running standalone per-file or `ast.parse` commands.
 
     > **CRITICAL: ALWAYS use `uv run` — NEVER bare `python3`.** Do NOT run
     > `python3 evaluator.py`, `python3 test_program.py`, or `python3 -c "from
@@ -179,7 +180,10 @@ directory.
     `layers.py` is another file in the experiment directory) ARE allowed. Only
     stdlib, packages installed in the `ae` environment, and other bundled
     program files are available at evaluation time; `pyproject.toml`
-    dependencies are not (see `references/phase_2_implement.md` Step 1). See
+    dependencies are not (see `references/phase_2_implement.md` Step 1). If you
+    check which packages exist in `ae`'s Python environment, batch it into the
+    single preflight `ae --json config show && ae --json config test` check
+    rather than running a separate shell command. See
     `references/multi_file_guide.md` for multi-file import constraints.
 -   Never modify the evaluation metric or scoring logic without user consent.
 -   Initial programs MUST be standalone runnable Python files.

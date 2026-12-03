@@ -99,7 +99,7 @@ ae --json experiment describe <EXPERIMENT>
 - `state`: Experiment state (may have `EXPERIMENT_STATE_` prefix)
 - `createTime`: ISO-8601 creation timestamp
 - `config.title`: Experiment title
-- `config.model`: Model used
+-   `config.generationSettings.models`: Generation models used
 - `stats.evaluatedCandidatesCount`: Number of evaluated programs
 - `stats.bestScore`: Best score (may be absent)
 

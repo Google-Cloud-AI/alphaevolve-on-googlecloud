@@ -38,4 +38,4 @@ uv run pytest -v
 
 ## Launching
 
-Use the `experiment-runner` skill or the `ae` CLI to launch this experiment.
+Use the `alpha-evolve-runner` skill or the `ae` CLI to launch this experiment.

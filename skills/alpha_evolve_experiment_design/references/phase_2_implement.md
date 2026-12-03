@@ -9,8 +9,8 @@
 
 ## Objective
 
-Generate all project files using a test-driven approach. Write tests first,
-then implementation, verifying at each step.
+Generate all project files using a test-driven approach. Write tests first, then
+implementation, and verify everything in one batched command at Step 9.
 
 ---
 
@@ -42,13 +42,8 @@ dependencies = {desc.dependencies + ["pytest"]}
 `"numpy==1.26.4"`. Exact pins can trigger source builds on newer Python
 versions (e.g., Python 3.13), causing long waits during `uv sync`.
 
-Then initialize the project:
-
-```bash
-cd project_dir && uv sync
-```
-
-This creates the virtual environment and installs dependencies.
+Do not run `uv sync` separately here; Step 9 runs `uv sync && uv run pytest -v`
+together after all files are written.
 
 > **The local backend does not use this environment.** `ae program evaluate` and
 > `ae experiment run` with `--backend local` run the evaluator, and every
@@ -62,7 +57,10 @@ This creates the virtual environment and installs dependencies.
 >     ```
 >
 >     Repeat `--with <package>` for each dependency, since `--reinstall`
->     replaces the previous set.
+>     replaces the previous set. If you check what packages exist in `ae`'s
+>     Python environment first, batch that check into the single preflight
+>     `ae --json config show && ae --json config test` command rather than
+>     running a separate shell command.
 >
 > 2.  Name the packages in `problem_description.md` as the only third-party
 >     imports allowed. Without that, the LLM often imports packages such as
@@ -183,15 +181,6 @@ codebase. See the **Provenance Tracking** section below.
     packages installed in the `ae` environment (Step 1), and other bundled
     program files are available. `pyproject.toml` dependencies are not.
 5. If `desc.source_code` is set, use it as the initial evolve block content.
-
-**Verify:**
-
-```bash
-uv run python -c "import ast; ast.parse(open('initial_program.py').read())"
-uv run pytest test_program.py -v
-```
-
-Both must pass before proceeding.
 
 ---
 
@@ -361,18 +350,11 @@ The file must be runnable as a script (`if __name__ == "__main__": main()`).
     controller loop, stopping the entire experiment. Always return `None` score
     with an error insight for non-finite values
 
-**Verify:**
-
-```bash
-uv run python -c "import ast; ast.parse(open('evaluator.py').read())"
-uv run pytest test_evaluator.py -v
-```
-
 ---
 
 ### Step 6: `example_evaluation.json`
 
-Run the evaluator on the initial program and save the output:
+`example_evaluation.json` records the evaluator output on the initial program:
 
 ```python
 import json
@@ -384,8 +366,8 @@ with open("example_evaluation.json", "w") as f:
     json.dump(result, f, indent=2)
 ```
 
-Execute this via `uv run python -c '...'` and verify the output file contains a
-valid score and insights list.
+Generate it in Step 9 as part of the single batched verification command (or
+inside `test_evaluator.py`) so you do not trigger a separate terminal command.
 
 ---
 
@@ -639,7 +621,7 @@ reference used by the post-experiment skill.
 
 Generate documentation:
 
-```markdown
+````markdown
 # {desc.title}
 
 {Brief problem description - 1-2 paragraphs}
@@ -671,22 +653,26 @@ uv run pytest -v
 
 ## Launching
 
-Use the `experiment-runner` skill or the `ae` CLI to launch this experiment.
-```
+Use the `alpha-evolve-runner` skill or the `ae` CLI to launch this
+experiment.
+````
 
 ---
 
 ### Step 9: Final Verification
 
-Run all tests together:
+After all files are written, run dependency sync, all pytest tests, and
+`example_evaluation.json` generation in ONE batched verification command (or
+omit the trailing `python -c` call if `test_evaluator.py` already writes
+`example_evaluation.json`):
 
 ```bash
-cd project_dir && uv run pytest -v
+cd project_dir && uv sync && uv run pytest -v && uv run python -c "import json; from evaluator import evaluate_program; json.dump(evaluate_program(open('initial_program.py').read()), open('example_evaluation.json', 'w'), indent=2)"
 ```
 
-**All tests must pass.** If any fail, fix the code and re-run. Do not
-proceed until green.
+**All tests must pass and `example_evaluation.json` must contain a valid score
+and insights list.** If any fail, fix the code and re-run. Do not proceed until
+green.
 
-> [!IMPORTANT]
-> Phase 2 is complete. Inform the user that the experiment is ready and
-> can be launched with the `experiment-runner` skill.
+> [!IMPORTANT] Phase 2 is complete. Inform the user that the experiment is ready
+> and can be launched with the `alpha-evolve-runner` skill.

@@ -116,8 +116,8 @@ After stripping, verify that no scaffolding remains:
 
 1. Search the written file for `EVOLVE-BLOCK` -- should find zero matches.
 2. Search the written file for `# ORIGIN:` -- should find zero matches.
-3. Syntax-check the result:
-   `python3 -c "import ast; ast.parse(open('<file>').read())"`
+3.  Syntax-check the result:
+    `uv run python -c "import ast; ast.parse(open('<file>').read())"`
 
 If any scaffolding is found or syntax check fails, the stripping was
 incomplete. Fix and re-verify.
@@ -333,19 +333,22 @@ If neither source map nor ORIGIN comments exist:
 Always verify syntax immediately after writing:
 
 ```bash
-python3 -c "import ast; ast.parse(open('target_file.py').read())"
+uv run python -c "import ast; ast.parse(open('target_file.py').read())"
 ```
 
 This catches indentation errors, unmatched brackets, and syntax issues
 introduced during integration.
 
-### Step 2: Evaluator Re-run
+### Step 2: Existing Tests & Evaluator Re-run
 
-Use the experiment's evaluator to verify the score is preserved:
+Run the project's test suite (`uv run pytest <test_file> -v`) first. If
+`evaluate()` was stripped from `<TARGET_FILE>`, do not pass the stripped file
+directly to `ae program evaluate` (which requires `evaluate()`); instead
+evaluate a validated copy that retains `evaluate()`:
 
 ```bash
 ae --json program evaluate \
-  --program-file <TARGET_FILE> \
+  --program-file <VALIDATED_EVAL_FILE> \
   --evaluator <PROJECT_DIR>/evaluator.py \
   --backend local
 ```
@@ -354,12 +357,10 @@ ae --json program evaluate \
 evaluators. For stochastic evaluators (e.g., Monte Carlo simulations),
 run 3-5 evaluations and compare the mean.
 
-### Step 3: Existing Tests
-
-If the original source file has tests, run them:
+### Step 3: Existing Tests (standalone)
 
 ```bash
-python3 -m pytest <test_file> -v
+uv run pytest <test_file> -v
 ```
 
 Common test failure patterns after integration:

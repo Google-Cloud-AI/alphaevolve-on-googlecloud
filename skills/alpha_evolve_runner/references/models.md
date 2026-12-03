@@ -37,6 +37,7 @@ Model name               | Regions        | Notes
 ------------------------ | -------------- | -----
 `gemini-4-argon`         | global, us, eu | Strongest Gemini
 `gemini-4-hydrogen`      | global, us, eu | Flash-size Gemini 4; cheaper than Argon
+`gemini-3.8-flash`       | global, us, eu | Fast, low-cost Gemini 3.8 Flash
 `gemini-3.5-flash`       | global, us, eu | Faster and cheaper; high throughput
 `gemini-3.1-pro-preview` | global         | Older Pro; mix with flash
 

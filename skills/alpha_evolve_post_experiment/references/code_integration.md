@@ -30,9 +30,8 @@ back.
 
 **Check for `.evolve/source_map.json`:**
 
-```bash
-cat <PROJECT_DIR>/.evolve/source_map.json
-```
+Use your built-in file-reading tool (not `cat`) to read
+`<PROJECT_DIR>/.evolve/source_map.json`.
 
 If `source_map.json` exists, use it to drive integration (Step 4.2a).
 
@@ -199,65 +198,41 @@ changes to a single file.
 
 ### Step 4.5: Validate the integration
 
-After applying changes, validate that the integrated code works:
+After applying changes, batch the post-merge checks cleanly instead of running
+separate sequential popups:
 
-**Step 4.5a: Syntax check**
+1.  **Syntax check + existing project tests (single batched command):** If the
+    original source file has associated tests (e.g., `test_<filename>.py` or
+    tests referenced in `pyproject.toml`), run syntax verification and
+    `uv run pytest` together:
 
-```bash
-python3 -c "import ast; ast.parse(open('<TARGET_FILE>').read())"
-```
+    ```bash
+    uv run python -c "import ast; ast.parse(open('<TARGET_FILE>').read())" && uv run pytest <test_file>
+    ```
 
-> On Windows, use `python` instead of `python3`.
+    (If there is no test file yet, run the `uv run python -c "import ast; ..."`
+    syntax check alone.)
 
-If syntax check fails, the integration introduced a syntax error. Revert the
-change and report the issue.
+2.  **Evaluator check (when applicable):** If `evaluate()` was stripped from
+    `<TARGET_FILE>` during Step 4.3, do **NOT** pass the stripped
+    `<TARGET_FILE>` directly to `ae program evaluate --evaluator evaluator.py`
+    (which requires `evaluate()`). Instead, either rely on `uv run pytest`
+    above, or evaluate a validated copy that keeps `evaluate()` (such as
+    `<PROJECT_DIR>/best_evolved_program.py` or a temporary copy wrapping the
+    integrated target) via:
 
-**Step 4.5b: Re-run the evaluator**
+    ```bash
+    ae --json program evaluate \
+      --program-file <VALIDATED_EVAL_FILE> \
+      --evaluator <PROJECT_DIR>/evaluator.py \
+      --backend local
+    ```
 
-Run the evaluator against the integrated file to confirm the score is preserved:
+    Compare the score against the experiment's best score (within 1% tolerance
+    for floating-point differences).
 
-```bash
-ae --json program evaluate \
-  --program-file <TARGET_FILE> \
-  --evaluator <PROJECT_DIR>/evaluator.py \
-  --backend local
-```
-
-Compare the score against the experiment's best score. If the scores match
-(within 1% tolerance for floating-point differences), the integration is
-successful.
-
-If scores diverge significantly:
-
-> **Score mismatch after integration.** The evolved code scored <X> in the
-> experiment but <Y> after integration. This may indicate: - Import differences
-> between the experiment and the original codebase - Context that was available
-> during experiment evaluation but not in the integrated file - Multi-file
-> dependencies that need to be copied over
->
-> Would you like me to investigate? (y/n)
-
-**Step 4.5c: Run existing tests (if available)**
-
-If the original source file has associated tests (e.g., `test_<filename>.py` in
-the same directory, or tests referenced in pyproject.toml):
-
-```bash
-# For uv-managed projects:
-uv run pytest <test_file>
-
-# For general Python projects (use "python" on Windows):
-python3 -m pytest <test_file>
-```
-
-If tests fail, report the failures and offer to revert:
-
-> **Existing tests failed after integration.** <N> test(s) failed:
-> <brief summary of failures>
->
-> Options: 1. **Revert** the integration (restore original file) 2. **Keep** the
-> changes and fix the test failures 3. **Review** the evolved code for
-> compatibility issues
+If validation fails or scores diverge significantly, report the exact failure or
+score difference and offer to revert (`<original>.bak` or edit restore).
 
 ### Step 4.6: Present completion summary
 

@@ -142,26 +142,19 @@ gcloud auth application-default login
 
 ### How to check if the control loop is still running
 
-Check whether the background process is still alive using your platform's
-process inspection tools. On Linux/macOS for example:
-
-```bash
-ps -p <PID> > /dev/null 2>&1 && echo "running" || echo "stopped"
-```
+Use your agent runtime's built-in background job status and output tools, and
+read `<PROJECT_DIR>/<EXPERIMENT>-dashboard.md` with built-in file-reading tools
+to see the latest evaluated programs.
 
 ### How to stop the control loop
 
-Press Ctrl+C if running in the foreground, or terminate the background process
-using your platform's tools (e.g., `kill <PID>` on Linux/macOS).
+Press Ctrl+C if running in the foreground, or stop the background job using your
+runtime's background job control tools.
 
 ### How to view control loop output
 
-If you redirected output to a log file, view the last entries. On Linux/macOS
-for example:
-
-```bash
-tail -50 /tmp/ae_control_loop_<EXPERIMENT>.log
-```
+Read the background job output via built-in job-status tools, or read
+`<PROJECT_DIR>/<EXPERIMENT>-dashboard.md` directly with file-reading tools.
 
 ## General Debugging
 

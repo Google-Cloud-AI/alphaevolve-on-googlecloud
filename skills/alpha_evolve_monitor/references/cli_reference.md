@@ -107,7 +107,7 @@ ae --json experiment describe <EXPERIMENT>
 - `config.title`: Experiment title
 - `config.problemDescription`: Problem description text
 - `config.programLanguage`: Programming language
-- `config.model`: Model being used
+-   `config.generationSettings.models`: Generation models being used
 - `stats.evaluatedCandidatesCount`: Number of evaluated programs
 - `stats.bestScore`: Best score (may be absent)
 - `evaluatedProgramsCount`: Alternative location for eval count
