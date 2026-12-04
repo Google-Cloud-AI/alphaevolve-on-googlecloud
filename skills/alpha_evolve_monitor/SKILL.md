@@ -6,6 +6,8 @@ description: >
   Triggers on: "monitor experiment", "check experiment status",
   "run evaluation loop", "show experiment results", "how is the experiment
   doing", "experiment progress", "monitor AlphaEvolve".
+metadata:
+  publisher: google
 ---
 
 

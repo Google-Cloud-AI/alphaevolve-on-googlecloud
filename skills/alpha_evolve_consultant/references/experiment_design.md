@@ -25,12 +25,14 @@ The LLM sees the entire program -- both mutable (EVOLVE-BLOCK) and immutable reg
 **The total program content sent to the API should stay under 150-200k tokens.** Beyond this, the LLM's context window becomes polluted and mutation quality degrades. For ideal performance, the initial program should be distilled to contain only code that is relevant to the optimization or could help guide it.
 
 **What to keep in the program** (sent to the API, visible to the LLM):
+
 - The EVOLVE-BLOCK code (the optimization target)
 - Functions and types directly used by the EVOLVE-BLOCK
 - Constants, configurations, and constraints the LLM needs to reason about
 - Clean inline documentation explaining the problem
 
 **What to move to the evaluator** (client-side, invisible to the LLM):
+
 - Static utility modules and infrastructure code
 - Data loading and preprocessing pipelines
 - Test harnesses and validation logic
@@ -55,12 +57,14 @@ Instead, have your evaluator (client-side) load data from external sources (file
 Before launching AlphaEvolve, use a standard coding agent to analyze and debug BOTH the initial program AND the evaluator. This is critical for a successful experiment.
 
 **Prime the initial program:**
+
 - Fix wrong loss functions or metrics
 - Fix basic algorithmic bugs
 - Improve suboptimal default hyperparameters
 - Handle edge cases
 
 **Test the evaluator thoroughly:**
+
 - Run the evaluator locally with the initial program and verify the baseline score is reasonable
 - Test with intentionally bad programs to verify the evaluator returns None (not a misleading score)
 - Test with edge cases (empty functions, NaN outputs, infinite loops) to verify timeout and error handling work
@@ -125,7 +129,10 @@ def model_tuning():
     # EVOLVE-BLOCK-END
 ```
 
-**Caution:** AlphaEvolve has no way of knowing which library imports are valid in your evaluation environment. If AE puts `import tensorflow` inside an EVOLVE-BLOCK but your evaluation environment doesn't have TensorFlow, the program will fail. Your validation tests must catch invalid imports.
+**Warning:** AlphaEvolve has no way of knowing which library imports are valid
+in your evaluation environment. If AE puts `import tensorflow` inside an
+EVOLVE-BLOCK but your evaluation environment doesn't have TensorFlow, the
+program will fail. Your validation tests must catch invalid imports.
 
 ### 4.3 Keep EVOLVE-BLOCK Inside Function/Class Definitions
 

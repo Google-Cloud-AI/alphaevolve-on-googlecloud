@@ -1,3 +1,17 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Evaluator for Circle Packing in Unit Square.
 
 CLI-compatible evaluator for use with the ae CLI.
@@ -10,6 +24,7 @@ import contextlib
 import io
 import json
 import logging
+import math
 import os
 import signal
 import sys
@@ -146,7 +161,11 @@ def evaluate_program(
     stderr = stderr_capture.getvalue()
     raw_score = result.get(EVALUATION_METRIC)
 
-    if raw_score is not None and raw_score != -np.inf:
+    if (
+        isinstance(raw_score, (int, float, np.number))
+        and not isinstance(raw_score, (bool, np.bool_))
+        and math.isfinite(float(raw_score))
+    ):
       insights = []
       if stdout:
         insights.append({"label": "stdout", "text": stdout})

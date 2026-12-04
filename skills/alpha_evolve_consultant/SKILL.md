@@ -12,6 +12,8 @@ description: >
   "AE troubleshooting", "ask about AlphaEvolve", "AlphaEvolve help",
   "how does AlphaEvolve work", "EVOLVE-BLOCK advice", "scoring function
   advice", "reward hacking", "AE expert".
+metadata:
+  publisher: google
 ---
 
 
