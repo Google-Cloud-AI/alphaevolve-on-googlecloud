@@ -1,3 +1,4 @@
+
 # Visualization Reference
 
 Guide for generating visual artifacts from experiment results using the
@@ -132,3 +133,4 @@ Do NOT embed `![Score Progression](score_progression.png)` into the live
 `<EXPERIMENT>-dashboard.md` file created by `ae experiment run --dashboard`: the
 CLI overwrites that file after every evaluation. Keep the static PNG in
 `experiment_report.md` after the run finishes.
+

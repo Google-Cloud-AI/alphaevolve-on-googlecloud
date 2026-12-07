@@ -1,3 +1,4 @@
+
 # API and Infrastructure (Sections 12-16)
 
 ## 12. API Reference
@@ -213,3 +214,4 @@ For teams with strong risk and compliance constraints:
 ### 16.3 Code Supply Chain
 
 AlphaEvolve-generated code may import libraries that your organization has not approved. The evaluator's validation tier should check imports against an allowlist. The `allowed_imports` and `forbidden_imports` fields in the experiment description can be used to communicate these constraints to the LLM (though enforcement must happen in the evaluator, not the LLM -- the LLM may ignore these hints).
+

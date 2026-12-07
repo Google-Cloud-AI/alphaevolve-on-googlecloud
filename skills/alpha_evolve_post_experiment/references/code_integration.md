@@ -1,3 +1,4 @@
+
 # Code Integration (Stage 4)
 
 **Objective:** Apply the evolved code back to the user's original source file,
@@ -286,3 +287,4 @@ If the experiment failed (no successful programs):
 > increase timeout - **Search space too narrow:** Expand the EVOLVE-BLOCK
 > boundaries - **Problem too hard for the model:** Try a different model or
 > decompose the problem - **Report:** `<REPORT_PATH>`
+

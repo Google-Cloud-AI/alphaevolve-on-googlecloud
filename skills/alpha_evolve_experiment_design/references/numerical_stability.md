@@ -1,3 +1,4 @@
+
 # Numerical Stability in Evaluators
 
 AlphaEvolve evolves code that may produce numerically unstable results --
@@ -236,3 +237,4 @@ For problems involving iterative optimization (not neural networks):
 | Score is `NaN` only on some candidates | Evolved code triggers edge case | NaN detection + early abort (Pattern 5) |
 | Baseline works but evolved candidates diverge | Learning rate too high for evolved code | Conservative LR (Pattern 3), gradient clipping (Pattern 2) |
 | All evolved candidates score `None` | Evolved code always crashes | Check if hard constraints are inside evolve block; move them out |
+

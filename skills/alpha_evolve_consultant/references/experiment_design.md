@@ -1,3 +1,4 @@
+
 # Experiment Design (Sections 3-4)
 
 ## 3. Initial Program Design
@@ -212,3 +213,4 @@ def model_tuning():
     from sklearn import linear_model as glm
     model = glm.Lasso  # FIXED: model is not evolved
 ```
+

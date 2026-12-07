@@ -1,3 +1,4 @@
+
 # Phase 1 — Clarify
 
 > **This phase is conversation only.** The only file written is
@@ -102,6 +103,12 @@ List 1–2 alternatives and briefly explain what they'd change.
 Only ask about fields you **cannot** infer. Use the `ask_question` tool for
 multiple-choice questions where possible.
 
+-   **Keep questions strictly consistent with the Step 2 table.** Every
+    `ask_question` recommended or default option MUST match the corresponding
+    value in the proposed `ExperimentDescription` table verbatim (for example,
+    `timeout_seconds`, `allowed_imports`, and `evaluation_strategy`). Never show
+    one value in the table and a different default in a question choice.
+
 Good questions:
 
 - "Should the evolved code be allowed to use scipy, or pure numpy only?"
@@ -137,3 +144,4 @@ Phase 1 completion.
 
 > [!IMPORTANT]
 > **Proceed immediately to Phase 2.** Read `references/phase_2_implement.md`.
+

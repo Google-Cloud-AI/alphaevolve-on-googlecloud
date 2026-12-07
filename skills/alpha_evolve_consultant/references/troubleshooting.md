@@ -1,3 +1,4 @@
+
 # Troubleshooting (Section 11)
 
 ## 11. Common Failure Modes and Troubleshooting
@@ -131,3 +132,4 @@ GET /{parent}/alphaEvolvePrograms?state_filter=COMPLETED&order_by=<metric> desc
 **Cause**: Combined program + context + previous programs exceeds ~200k tokens.
 
 **Fix**: Reduce program LOC (move boilerplate to context files). Shorten user context. Consider splitting the problem into smaller sub-problems.
+

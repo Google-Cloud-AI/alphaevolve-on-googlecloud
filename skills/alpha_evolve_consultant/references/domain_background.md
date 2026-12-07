@@ -1,3 +1,4 @@
+
 # Domain Background (Section 17)
 
 ## 17. Domain Background
@@ -70,3 +71,4 @@ AlphaEvolve sits at the intersection of several active research areas:
 **Automated Algorithm Design.** The goal of automatically designing algorithms for specific problems has been pursued for decades. LLM-guided evolution is the most promising recent approach because it combines the exploration capabilities of evolutionary search with the domain knowledge embedded in large language models.
 
 **Program Optimization.** Improving the performance of existing code is a practical application with immediate business value. AlphaEvolve extends classical superoptimization to modern codebases by using LLMs to understand program semantics rather than relying on syntactic transformations.
+

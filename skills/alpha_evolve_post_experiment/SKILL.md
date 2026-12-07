@@ -10,6 +10,7 @@ description: >
   "apply the best program", "post-experiment".
 ---
 
+
 # Alpha Evolve Post-Experiment Processing
 
 Analyze completed AlphaEvolve experiments, produce visual reports, and integrate
@@ -196,3 +197,4 @@ Error                    | Likely Cause            | Fix
 Empty program code       | Code omitted in list    | Use `ae --json program show --code --output-file`
 `program diff` fails     | Short parent ID bug     | Compare files with built-in file reader
 Score mismatch           | Missing deps or context | Check imports and run `uv run pytest`
+

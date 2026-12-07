@@ -8,6 +8,7 @@ description: >
   doing", "experiment progress", "monitor AlphaEvolve".
 ---
 
+
 # Alpha Evolve Experiment Monitor
 
 Monitor AlphaEvolve experiments, run the local evaluation control loop, and
@@ -218,3 +219,4 @@ Error                    | Likely Cause                     | Fix
 `"evaluation failed"`    | Evaluator bug or missing deps    | Add deps via `uv tool install --with`
 Loop exits with 0 evals  | Backend still generating         | Wait briefly and retry `run`
 `"quota exceeded"`       | Project quota limit              | Delete old experiments or raise quota
+

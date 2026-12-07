@@ -1,3 +1,4 @@
+
 # Generation Models
 
 `--models` passes model names straight through to the AlphaEvolve API, which
@@ -50,3 +51,4 @@ Model name               | Regions        | Notes
 -   Model names and weights are validated by the API (it returns
     `INVALID_ARGUMENT` for an unknown name or unavailable region). The CLI keeps
     no model allowlist of its own, so it never goes stale.
+

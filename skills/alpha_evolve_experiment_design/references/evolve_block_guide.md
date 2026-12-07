@@ -1,3 +1,4 @@
+
 # EVOLVE-BLOCK Guide
 
 Rules for writing `EVOLVE-BLOCK` markers in AlphaEvolve initial programs.
@@ -196,3 +197,4 @@ def evaluate(eval_inputs: Mapping[str, Any]) -> dict[str, float]:
         return {"score": -1e12}
     return {"score": float(np.sum(radii))}
 ```
+

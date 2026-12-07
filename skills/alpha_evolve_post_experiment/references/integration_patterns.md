@@ -1,3 +1,4 @@
+
 # Code Integration Patterns
 
 Reference guide for applying evolved code back to the user's original
@@ -403,3 +404,4 @@ the agent's editing capabilities to restore the original content.
 **General principle:** Never delete the experiment directory or its
 artifacts after integration. The user may want to refer back to the
 experiment results, try a different program from the top-N, or revert.
+

@@ -1,3 +1,4 @@
+
 # Runtime Configuration (Sections 6-10)
 
 ## 6. Data Requirements
@@ -240,3 +241,4 @@ Between runs, analyze the score distribution. If many programs score similarly, 
 - "Convergence depends on the number of iterations, not time. If you set a 10-minute limit and an iteration takes 20 minutes, you will not converge."
 
 If your problem is valuable enough, running for weeks or months is reasonable. Use two-stage evaluation (Section 5.8 in `evaluator_and_scoring.md`) to keep iteration speed manageable with expensive evaluations.
+

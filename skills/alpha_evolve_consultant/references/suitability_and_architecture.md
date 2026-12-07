@@ -1,3 +1,4 @@
+
 # Suitability and Architecture (Sections 1-2)
 
 ## 1. What AlphaEvolve Is
@@ -113,3 +114,4 @@ AlphaEvolve uses a weighted mixture of models. On each generation call, a model 
 Programs can span multiple files. EVOLVE-BLOCK markers determine which regions of which files the LLM can modify. Files without markers are preserved unchanged across generations.
 
 The main program file must be named `initial_program.py`. The evaluator receives `--program-dir` pointing to a workspace containing all files and always exec's `initial_program.py`.
+

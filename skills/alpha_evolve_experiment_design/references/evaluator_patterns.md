@@ -1,3 +1,4 @@
+
 # Evaluator Design Patterns
 
 How to write `evaluate()` functions that drive productive evolution.
@@ -586,3 +587,4 @@ insights.append({
 | Constraining search space | Evolve blocks (1) |
 | Neural networks / gradient descent | See `references/numerical_stability.md` |
 | Floating-point overflow/underflow | See `references/numerical_stability.md` |
+

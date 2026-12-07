@@ -1,3 +1,4 @@
+
 # Evaluator Design and Scoring (Section 5)
 
 ## 5. Evaluator Design
@@ -350,3 +351,4 @@ Several users deal with non-deterministic evaluation (C++ benchmarks on shared h
 - **Deterministic simulation**: preferred when possible. Eliminates noise entirely. Even an approximate simulation may be better than a noisy real measurement.
 
 **Caution**: with noisy scores, AE may "p-hack" -- keep trying bad ideas until one happens to get a lucky high measurement. Adding explicit denoising (averaging, Bayesian modeling) prevents this.
+
