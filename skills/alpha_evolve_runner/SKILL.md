@@ -7,6 +7,8 @@ description: >
   Triggers on: "run this experiment", "launch the experiment",
   "start AlphaEvolve", "create an experiment", "launch experiment",
   "run AlphaEvolve experiment".
+metadata:
+  publisher: google
 ---
 
 

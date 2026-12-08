@@ -9,6 +9,8 @@ description: >
   "improve performance", "find a better algorithm",
   "optimize this function", "use evolutionary search",
   "AlphaEvolve this", "run AlphaEvolve end to end".
+metadata:
+  publisher: google
 ---
 
 
@@ -44,7 +46,9 @@ click:
 4.  **Be concise.** Do not narrate your internal reasoning. State what you are
     doing, show results, ask questions when needed.
 5.  **Never execute user code directly.** Delegate all code execution to the
-    sub-skills, which use sandboxed evaluation.
+    sub-skills and `ae` evaluator subprocesses. Note that `--backend local` runs
+    evolved candidate code unsandboxed under the user's permissions, so
+    recommend a container or VM for untrusted candidates.
 6.  **Never initiate version control workflows or search for bugs.** Do not run
     version control commands, search bug trackers, draft commit messages, or ask
     for Bug IDs. These are irrelevant to the optimization task. Experiment files

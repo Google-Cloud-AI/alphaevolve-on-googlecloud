@@ -50,8 +50,8 @@ implementation and verifying at each step.
     markers.
 4.  `test_evaluator.py` — Tests for the evaluator (handling syntax errors,
     timeouts).
-5.  `evaluator.py` — The AlphaEvolve-compatible evaluator (sandboxed `exec()`,
-    timeout guards).
+5.  `evaluator.py` — The AlphaEvolve-compatible evaluator (dedicated `exec()`
+    namespace and timeout guards; runs unsandboxed under `--backend local`).
 6.  `example_evaluation.json` — Evaluator output running on the initial program.
 7.  `problem_description.md` — Rigorous technical spec used in LLM prompts.
 8.  `README.md` — Documentation for the experiment.
@@ -82,7 +82,7 @@ alpha_evolve_experiment_design/
     phase_1_clarify.md      # Instructions for Clarify phase
     phase_2_implement.md    # Instructions for Implement phase
     evolve_block_guide.md   # Rules for EVOLVE-BLOCKs
-    evaluator_patterns.md   # Patterns for sandboxing and timeouts
+    evaluator_patterns.md   # Patterns for evaluator exec() and timeouts
     multi_file_guide.md     # Multi-file experiment design
     numerical_stability.md  # Numerical-stability guidance
   examples/

@@ -6,6 +6,8 @@ description: >
   ready for the alpha-evolve-runner skill. Triggers on: "design an experiment",
   "set up an AlphaEvolve experiment", "create an experiment for",
   "I want to evolve", "help me set up AlphaEvolve".
+metadata:
+  publisher: google
 ---
 
 

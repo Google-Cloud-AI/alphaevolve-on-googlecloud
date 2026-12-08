@@ -300,6 +300,7 @@ import contextlib
 import io
 import json
 import logging
+import math
 import os
 import signal
 import sys
@@ -364,7 +365,11 @@ def evaluate_program(
         stdout = stdout_capture.getvalue()
         stderr = stderr_capture.getvalue()
 
-        if raw_score is not None and raw_score != -np.inf:
+        if (
+            isinstance(raw_score, (int, float, np.number))
+            and not isinstance(raw_score, (bool, np.bool_))
+            and math.isfinite(float(raw_score))
+        ):
             insights = []
             if stdout:
                 insights.append({"label": "stdout", "text": stdout})

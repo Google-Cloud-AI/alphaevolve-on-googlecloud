@@ -327,7 +327,9 @@ The file must be runnable as a script (`if __name__ == "__main__": main()`).
 2. Add `args.program_dir` to `sys.path` so flat imports resolve
 3. Read `initial_program.py` from `args.program_dir`
 3. Capture stdout/stderr with `contextlib.redirect_stdout/stderr`
-4. `exec()` the code in a sandboxed namespace
+5.  `exec()` the code in a dedicated namespace (note: not a security sandbox;
+    `--backend local` runs candidate code under the user's permissions, so use a
+    container or VM for untrusted candidates)
 5. Call the program's `evaluate(eval_inputs)` function
 6. Extract the metric value
 7. If `desc.metric_direction == "minimize"`, negate the score
