@@ -37,6 +37,8 @@ import pygments
 import pygments.formatters.html
 import pygments.lexers.python
 
+from . import nicknames
+
 # Type alias for the optional nickname resolution callback.
 NicknameFn = collections.abc.Callable[[str], str] | None
 # ---------------------------------------------------------------------------
@@ -216,9 +218,10 @@ def prepare_chart_data(
 
   Returns:
     Tuple of (successful_points, failed_points, running_best) where:
-      - successful_points: [{index, nickname, score}]
-      - failed_points: [{index, nickname}]
-      - running_best: [(index, best_score, nickname, is_new_high)]
+      - successful_points: [{index, nickname, score, (optional)
+      sequence_number}]
+      - failed_points: [{index, nickname, (optional) sequence_number}]
+      - running_best: [(index, best_score, label, is_new_high)]
   """
   # Defensive sort by createTime so chart order is deterministic.
   sorted_programs = sorted(programs, key=lambda p: p.get("createTime", ""))
@@ -236,15 +239,28 @@ def prepare_chart_data(
     if not nickname:
       nickname = f"prog-{i}"
 
+    seq_num = nicknames.parse_sequence_number(prog)
+    label = nicknames.format_program_label(nickname, prog)
+
     score = _extract_score(prog)
     if score is not None:
       is_new_high = score > best_so_far
-      successful.append({"index": i, "nickname": nickname, "score": score})
+      point: dict[str, Any] = {
+          "index": i,
+          "nickname": nickname,
+          "score": score,
+      }
+      if seq_num is not None:
+        point["sequence_number"] = seq_num
+      successful.append(point)
       if is_new_high:
         best_so_far = score
-      running_best.append((i, best_so_far, nickname, is_new_high))
+      running_best.append((i, best_so_far, label, is_new_high))
     else:
-      failed.append({"index": i, "nickname": nickname})
+      point = {"index": i, "nickname": nickname}
+      if seq_num is not None:
+        point["sequence_number"] = seq_num
+      failed.append(point)
 
   return successful, failed, running_best
 
@@ -597,8 +613,12 @@ function closeSelected() {{
   selPanel.classList.remove("visible");
 }}
 
-function showProgram(nickname, score, idx) {{
-  selTitle.textContent = nickname;
+function formatLabel(nickname, seqNum) {{
+  return seqNum != null ? nickname + " (#" + seqNum + ")" : nickname;
+}}
+
+function showProgram(nickname, score, idx, seqNum) {{
+  selTitle.textContent = formatLabel(nickname, seqNum);
   selScore.textContent = score.toFixed(6);
   selEval.textContent = "#" + idx;
   const ranked = DATA.filter(d => d.score !== null)
@@ -723,7 +743,9 @@ if (successful.length === 0) {{
     ctx.strokeStyle = "white"; ctx.lineWidth = 0.5;
     ctx.stroke();
     pointPositions.push({{
-      x, y, nickname: d.nickname, score: d.score,
+      x, y, nickname: d.nickname,
+      sequenceNumber: d.sequence_number != null ? d.sequence_number : null,
+      score: d.score,
       idx: d.index, hasCode: hasCode
     }});
   }}
@@ -765,9 +787,13 @@ if (successful.length === 0) {{
       const hint = closest.hasCode
         ? "Click to view full code"
         : "Use: ae program show " + closest.nickname + " --code";
+      const displayName = formatLabel(
+        closest.nickname, closest.sequenceNumber);
+      const evalSuffix = closest.sequenceNumber != null
+        ? ""
+        : ` (eval #${{closest.idx}})`;
       tooltip.innerHTML =
-        `<span class="name">${{closest.nickname}}</span> `
-        + `(eval #${{closest.idx}})<br>`
+        `<span class="name">${{displayName}}</span>${{evalSuffix}}<br>`
         + `Score: <span class="score-val">${{
             closest.score.toFixed(4)}}</span>`
         + `<div style="margin-top:4px;font-size:0.75em;color:#666;">`
@@ -789,7 +815,8 @@ if (successful.length === 0) {{
     const closest = findClosest(e);
     if (closest && closest.hasCode) {{
       tooltip.style.display = "none";
-      showProgram(closest.nickname, closest.score, closest.idx);
+      showProgram(
+        closest.nickname, closest.score, closest.idx, closest.sequenceNumber);
     }}
   }});
 
@@ -815,17 +842,28 @@ def _build_chart_data(
     failed: Failed points from prepare_chart_data.
 
   Returns:
-    Combined list of {index, nickname, score} dicts (score is None for
-    failed programs), sorted by index.
+    Combined list of {index, nickname, score, (optional) sequence_number} dicts
+    (score is None for failed programs), sorted by index.
   """
-  chart_data = [
-      {"index": p["index"], "nickname": p["nickname"], "score": p["score"]}
-      for p in successful
-  ]
-  chart_data.extend(
-      {"index": p["index"], "nickname": p["nickname"], "score": None}
-      for p in failed
-  )
+  chart_data = []
+  for p in successful:
+    entry: dict[str, Any] = {
+        "index": p["index"],
+        "nickname": p["nickname"],
+        "score": p["score"],
+    }
+    if "sequence_number" in p:
+      entry["sequence_number"] = p["sequence_number"]
+    chart_data.append(entry)
+  for p in failed:
+    entry = {
+        "index": p["index"],
+        "nickname": p["nickname"],
+        "score": None,
+    }
+    if "sequence_number" in p:
+      entry["sequence_number"] = p["sequence_number"]
+    chart_data.append(entry)
   chart_data.sort(key=lambda d: d["index"])
   return chart_data
 

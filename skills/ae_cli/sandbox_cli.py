@@ -975,7 +975,9 @@ def _cmd_experiment_run(state: _SandboxState, args: argparse.Namespace) -> None:
                       if p_name
                       else p.get("nickname", "")
                   )
-                  scored_progs.append((nick, score_val))
+                  scored_progs.append(
+                      (nicknames.format_program_label(nick, p), score_val)
+                  )
                 else:
                   failed.append(p)
               except (ValueError, TypeError):
@@ -1507,7 +1509,9 @@ def _cmd_results_failed(state: _SandboxState, args: argparse.Namespace) -> None:
       return
 
     for prog in failed:
-      nick = index.get_nickname(prog.get("name", ""))
+      nick = nicknames.format_program_label(
+          index.get_nickname(prog.get("name", "")), prog
+      )
       rich.print(f"\n[bold red]FAILED:[/bold red] [bold]{nick}[/bold]")
       eval_insights = _get_eval_insights(prog)
       if eval_insights:

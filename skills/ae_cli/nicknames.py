@@ -503,3 +503,29 @@ class NicknameIndex:
       A list of prefixed nickname strings.
     """
     return list(self._nick_to_name.keys())
+
+
+def parse_sequence_number(prog: dict[str, typing.Any]) -> int | None:
+  """Returns the positive integer sequenceNumber from a program dict, or None."""
+  raw = prog.get("sequenceNumber")
+  if raw is None:
+    raw = prog.get("sequence_number")
+  if isinstance(raw, bool):
+    return None
+  if isinstance(raw, int):
+    return raw if raw > 0 else None
+  if isinstance(raw, str):
+    try:
+      seq = int(raw.strip())
+    except ValueError:
+      return None
+    return seq if seq > 0 else None
+  return None
+
+
+def format_program_label(nickname: str, prog: dict[str, typing.Any]) -> str:
+  """Returns the program nickname with its service sequence number if present."""
+  seq = parse_sequence_number(prog)
+  if seq is None:
+    return nickname
+  return f"{nickname} (#{seq})"

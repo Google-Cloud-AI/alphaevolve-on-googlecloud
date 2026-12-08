@@ -240,7 +240,7 @@ def format_program_table(
 
   for i, prog in enumerate(programs, 1):
     name = prog.get("name", "")
-    nick = index.get_nickname(name)
+    nick = nicknames.format_program_label(index.get_nickname(name), prog)
     raw_state = prog.get("state", "UNKNOWN")
     state = _clean_state(raw_state)
     created = _relative_time(prog.get("createTime"))
@@ -274,7 +274,7 @@ def format_program_detail(
     A Rich Panel object representing the dashboard display summary view.
   """
   name = prog.get("name", "")
-  nick = index.get_nickname(name)
+  nick = nicknames.format_program_label(index.get_nickname(name), prog)
   raw_state = prog.get("state", "UNKNOWN")
   state = _clean_state(raw_state)
 

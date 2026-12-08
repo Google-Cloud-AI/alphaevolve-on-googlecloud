@@ -1719,7 +1719,9 @@ def experiment_run(
                   nick = index.get_nickname(p.get("name")) or p.get(  # pyrefly: ignore[bad-argument-type]
                       "nickname", ""
                   )
-                  scored_progs.append((nick, score_val))
+                  scored_progs.append(
+                      (nicknames.format_program_label(nick, p), score_val)
+                  )
                 else:
                   failed.append(p)
               except (ValueError, TypeError):
@@ -2491,7 +2493,9 @@ def results_failed(
       print(formatting.to_json(failed, "nickname", index))
     else:
       for prog in failed:
-        nick = index.get_nickname(prog.get("name", ""))
+        nick = nicknames.format_program_label(
+            index.get_nickname(prog.get("name", "")), prog
+        )
         rich.print(f"\n[bold red]FAILED:[/bold red] [bold]{nick}[/bold]")
         # Show insights (error messages, tracebacks).
         eval_insights = _get_eval_insights(prog)
